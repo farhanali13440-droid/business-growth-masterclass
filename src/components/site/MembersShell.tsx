@@ -22,7 +22,7 @@ export function MembersShell({
             to="/members"
             className="font-extrabold tracking-widest text-[11px] sm:text-sm border border-white/40 rounded px-2 py-1 leading-tight flex flex-col items-center shrink-0"
           >
-            <span>CLINIC&nbsp;GROWTH</span>
+            <span>BUSINESS&nbsp;GROWTH</span>
             <span className="text-[8px] sm:text-[9px] tracking-[0.25em] font-medium">
               MEMBERS AREA
             </span>

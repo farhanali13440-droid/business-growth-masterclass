@@ -81,11 +81,14 @@ export const createMemberAccount = createServerFn({ method: "POST" })
     });
     if (createErr) {
       const msg = String(createErr.message ?? "").toLowerCase();
-      if (msg.includes("already") || createErr.status === 422) {
+      if (msg.includes("already") || String((createErr as any).code ?? "") === "email_exists") {
         // Never overwrite an existing password from here — they log in or reset instead.
         return { status: "exists" as const, email };
       }
       console.error("[members] createUser failed", createErr);
+      if (String((createErr as any).code ?? "") === "weak_password" || msg.includes("weak") || msg.includes("pwned")) {
+        throw new Error("This password is too common or has appeared in a data leak. Please choose a different one.");
+      }
       throw new Error("Could not create your account. Please try again.");
     }
     return { status: "created" as const, email };
@@ -97,7 +100,7 @@ export const createMemberAccount = createServerFn({ method: "POST" })
  * Masterclass order and no account exists yet). It never changes an existing password.
  * Members can set their own password any time with "Forgot password?".
  */
-const DEFAULT_MEMBER_PASSWORD = "Business@2026";
+const DEFAULT_MEMBER_PASSWORD = "SelfMarketer@2026";
 
 export const provisionDefaultMemberAccount = createServerFn({ method: "POST" })
   .inputValidator((d) =>
@@ -117,7 +120,7 @@ export const provisionDefaultMemberAccount = createServerFn({ method: "POST" })
     });
     if (error) {
       const msg = String(error.message ?? "").toLowerCase();
-      if (msg.includes("already") || error.status === 422) return { status: "exists" as const };
+      if (msg.includes("already")) return { status: "exists" as const };
       console.error("[members] default account create failed", error);
       throw new Error("Could not create your account. Please try again.");
     }
