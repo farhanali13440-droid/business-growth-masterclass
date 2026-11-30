@@ -38,13 +38,25 @@ function MembersLogin() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    });
+    const cleanEmail = email.trim().toLowerCase();
+    let { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+    if (error) {
+      // First login with the starter password: create the buyer's account, then sign in.
+      try {
+        const { provisionDefaultMemberAccount } = await import("@/lib/members.functions");
+        const res = await provisionDefaultMemberAccount({ data: { email: cleanEmail, password } });
+        if (res.status === "created") {
+          ({ error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password }));
+        }
+      } catch (err) {
+        console.error("Starter account setup failed", err);
+      }
+    }
     setBusy(false);
     if (error) {
-      setError("Incorrect email or password. Use the email you bought the Masterclass with.");
+      setError(
+        "Incorrect email or password. Use the email you bought the Masterclass with. If you already set your own password, use that — or tap \"Forgot password?\".",
+      );
       return;
     }
     navigate({ to: "/members", replace: true });

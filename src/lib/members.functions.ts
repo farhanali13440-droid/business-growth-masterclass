@@ -91,6 +91,39 @@ export const createMemberAccount = createServerFn({ method: "POST" })
     return { status: "created" as const, email };
   });
 
+/**
+ * Shared starter password for buyers who never created a login on the thank-you page.
+ * Logging in with it creates their account the first time (only if their email has a paid
+ * Masterclass order and no account exists yet). It never changes an existing password.
+ * Members can set their own password any time with "Forgot password?".
+ */
+const DEFAULT_MEMBER_PASSWORD = "Business@2026";
+
+export const provisionDefaultMemberAccount = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({ email: z.string().email().max(320), password: z.string().max(72) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    if (data.password !== DEFAULT_MEMBER_PASSWORD) return { status: "skipped" as const };
+    const email = data.email.trim().toLowerCase();
+    const buyer = await findBuyerByEmail(email);
+    if (!buyer) return { status: "not_eligible" as const };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await (supabaseAdmin as any).auth.admin.createUser({
+      email,
+      password: DEFAULT_MEMBER_PASSWORD,
+      email_confirm: true,
+      user_metadata: { full_name: buyer.full_name, lead_id: buyer.id, default_password: true },
+    });
+    if (error) {
+      const msg = String(error.message ?? "").toLowerCase();
+      if (msg.includes("already") || error.status === 422) return { status: "exists" as const };
+      console.error("[members] default account create failed", error);
+      throw new Error("Could not create your account. Please try again.");
+    }
+    return { status: "created" as const };
+  });
+
 /** Members area: is the logged-in user a Masterclass buyer? Returns modules (+ video links only if yes). */
 export const getMemberArea = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
