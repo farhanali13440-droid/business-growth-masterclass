@@ -23,7 +23,7 @@ interface Props {
 const DEFAULTS = {
   trainingDate: '23rd November 2026 (Monday)',
   trainingTime: '5:00 PM – 7:30 PM (Pakistan Standard Time)',
-  whatsappUrl: 'https://chat.whatsapp.com/Cy2kJT2vm35EJ4PfBGYM1J',
+  whatsappUrl: 'https://chat.whatsapp.com/J6SqHXq5uHh3RyEbywrwsY',
 }
 
 const Email = ({

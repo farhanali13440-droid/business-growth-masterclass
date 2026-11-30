@@ -21,7 +21,7 @@ export const Route = createFileRoute("/thank-you")({
 
 function ThankYouPage() {
   const navigate = useNavigate();
-  const waCommunity = "https://chat.whatsapp.com/E8wlMUmC2BHKzr9zD69881";
+  const waCommunity = "https://chat.whatsapp.com/J6SqHXq5uHh3RyEbywrwsY";
   const waSupport = `https://wa.me/923135944817?text=${encodeURIComponent(
     "Assalam-o-Alaikum, I need help with my Business Growth Masterclass order.",
   )}`;
@@ -161,19 +161,31 @@ function ThankYouPage() {
               </div>
               <h2 className="text-lg font-extrabold uppercase tracking-wide">👥 Join WhatsApp Community</h2>
             </div>
+            <p className="mt-4 text-sm md:text-base text-slate-700">
+              Join the <span className="font-bold">Business Growth Masterclass WhatsApp Community</span> to get:
+            </p>
+            <ul className="mt-3 mx-auto max-w-sm grid gap-2 text-left">
+              {[
+                "Your bonuses",
+                "Future masterclass updates",
+                "Links to future trainings",
+                "Weekly trainings",
+              ].map((item) => (
+                <li key={item} className="flex items-center gap-2.5 text-sm md:text-base font-semibold text-slate-800">
+                  <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
+                  {item}
+                </li>
+              ))}
+            </ul>
             <a
               href={waCommunity}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-cta inline-flex items-center gap-2 w-full md:w-auto mt-5 px-6 py-4 text-base md:text-lg justify-center"
             >
-              <span>Join WhatsApp Community</span>
+              <span>Join the WhatsApp Community</span>
               <ArrowRight className="btn-cta-arrow size-5" aria-hidden="true" />
             </a>
-            <p className="mt-3 text-sm text-muted-foreground">
-              In this community, you will receive reminders, important
-              announcements, and all training updates.
-            </p>
           </section>
 
           {/* Support */}
