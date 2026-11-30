@@ -18,7 +18,7 @@ export const MODULE_VIDEOS: Record<string, string> = {
  */
 export const MEMBER_BONUSES: Array<{ title: string; url: string }> = [
   {
-    title: "Bonus: Personal Branding Worksheet for Doctors & Healthcare Practitioners — by Farhan Ali",
+    title: "Bonus: Personal Branding Worksheet for Business Owners — by Farhan Ali",
     url: "https://docs.google.com/document/d/1CrPYg-UvdX5qwMOOh-tAjc6BAIEiKkrbmLGwcPo9MrE/edit?tab=t.0",
   },
 ];
