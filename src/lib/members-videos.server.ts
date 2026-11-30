@@ -8,9 +8,9 @@
  * This file is server-only: links are only sent to logged-in Masterclass buyers.
  */
 export const MODULE_VIDEOS: Record<string, string> = {
-  m1: "https://youtu.be/JT_721kDg2I",
-  m2: "https://youtu.be/ugsrvXUQKi0",
-  m3: "https://youtu.be/FcDtOarwn3w",
+  m1: "https://youtu.be/D7emnbCtE5g",
+  m2: "https://youtu.be/W63IutEx-pw",
+  m3: "https://youtu.be/F7C-GC-JrIs",
 };
 
 /**
