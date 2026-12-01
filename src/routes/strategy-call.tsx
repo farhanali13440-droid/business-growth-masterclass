@@ -147,6 +147,18 @@ function StrategyCallPage() {
               Pick My Time <ArrowDown className="size-5" aria-hidden="true" />
             </button>
           </div>
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={() => {
+                track("StrategyCallDeclined", { lead_id: leadId });
+                goToThankYou(false);
+              }}
+              className="text-sm md:text-base text-slate-600 hover:text-slate-900 underline underline-offset-4"
+            >
+              {fromMembers ? "No thanks, back to the members area" : "No thanks, I don't want my free business growth plan"}
+            </button>
+          </div>
         </section>
 
         <section id="calendar" className="mx-auto max-w-4xl px-4 pt-6 scroll-mt-4">
