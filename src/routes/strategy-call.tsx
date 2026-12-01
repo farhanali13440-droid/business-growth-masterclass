@@ -11,12 +11,12 @@ type Search = { lead?: string; from?: string };
 /**
  * Post-purchase "Free Business Growth Plan" page.
  * Calendly is embedded directly above the fold (no gate). Booking → /thank-you?booked=1.
- * Set the qualifying questions, the 20-minute length, the 5–7 day booking window and
+ * Set the qualifying questions, the 30-minute length, the 5–7 day booking window and
  * the reminders inside the Calendly event itself.
  */
 const BOOKING_URL = "https://calendly.com/farhanali13440/30min";
 const PLANS_PER_WEEK = 4;
-const CALL_MINUTES = 20;
+const CALL_MINUTES = 30;
 const HOST = "Farhan Ali";
 const WHATSAPP = "923135944817";
 
