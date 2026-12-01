@@ -20,7 +20,7 @@ interface Props {
 }
 
 const DEFAULTS = {
-  checkoutUrl: 'https://www.zeroappleaday.site/order',
+  checkoutUrl: 'https://selfmarketerai.com/order',
 }
 
 type Copy = {

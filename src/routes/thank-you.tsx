@@ -12,7 +12,7 @@ export const Route = createFileRoute("/thank-you")({
   head: () => ({
     meta: [
       { title: "Thank You — Payment Screenshot Received" },
-      { name: "description", content: "Your payment screenshot has been received. Create your members area password to watch the masterclass, and join the WhatsApp community for updates." },
+      { name: "description", content: "Your payment screenshot has been received. Open your members area to watch the masterclass, and join the WhatsApp community for updates." },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
@@ -119,7 +119,7 @@ function ThankYouPage() {
             </section>
           )}
 
-          {/* Members area account — buyer sets a password and gets the members link */}
+          {/* Members area — one button opens it for the buyer email (no password) */}
           {leadIdState && /^[0-9a-f-]{36}$/i.test(leadIdState) && (
             <MemberAccountBox leadId={leadIdState} />
           )}

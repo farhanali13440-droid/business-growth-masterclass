@@ -95,6 +95,38 @@ export const createMemberAccount = createServerFn({ method: "POST" })
   });
 
 /**
+ * Email-only access: if the email has a paid Masterclass order, make sure a member account
+ * exists and return a one-time sign-in token. The browser exchanges it for a session with
+ * supabase.auth.verifyOtp({ type: "magiclink", token_hash }). No password needed.
+ */
+export const emailMemberAccess = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ email: z.string().email().max(320) }).parse(d))
+  .handler(async ({ data }) => {
+    const email = data.email.trim().toLowerCase();
+    const buyer = await findBuyerByEmail(email);
+    if (!buyer) return { status: "not_found" as const, tokenHash: null };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const { error: createErr } = await db.auth.admin.createUser({
+      email,
+      password: `${crypto.randomUUID()}Aa1!`,
+      email_confirm: true,
+      user_metadata: { full_name: buyer.full_name, lead_id: buyer.id },
+    });
+    if (createErr && !String(createErr.message ?? "").toLowerCase().includes("already")) {
+      console.error("[members] email access: createUser failed", createErr);
+      throw new Error("Could not open your members area. Please try again.");
+    }
+    const { data: link, error: linkErr } = await db.auth.admin.generateLink({ type: "magiclink", email });
+    const tokenHash = link?.properties?.hashed_token as string | undefined;
+    if (linkErr || !tokenHash) {
+      console.error("[members] email access: generateLink failed", linkErr);
+      throw new Error("Could not open your members area. Please try again.");
+    }
+    return { status: "ok" as const, tokenHash };
+  });
+
+/**
  * Shared starter password for buyers who never created a login on the thank-you page.
  * Logging in with it creates their account the first time (only if their email has a paid
  * Masterclass order and no account exists yet). It never changes an existing password.
@@ -164,7 +196,7 @@ export const getMemberAreaPreview = createServerFn({ method: "POST" }).handler(a
   } catch {}
   const hostHeader = (req.headers.get("host") ?? "").split(":")[0];
   const hosts = [urlHost, hostHeader].filter(Boolean).map((h) => h.toLowerCase());
-  const onLiveDomain = hosts.some((h) => h.endsWith("zeroappleaday.site"));
+  const onLiveDomain = hosts.some((h) => h.endsWith("zeroappleaday.site") || h.endsWith("selfmarketerai.com"));
   const isPreviewHost = !onLiveDomain && hosts.some((h) => isLovablePreviewHost(h));
 
   const videos: Record<string, string | null> = {};

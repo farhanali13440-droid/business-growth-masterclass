@@ -16,7 +16,7 @@ import {
 const SITE_NAME = 'Business Growth Masterclass'
 const SENDER_DOMAIN = 'notify.zeroappleaday.site'
 const FROM_DOMAIN = 'zeroappleaday.site'
-const CHECKOUT_BASE = 'https://www.zeroappleaday.site/order'
+const CHECKOUT_BASE = 'https://selfmarketerai.com/order'
 
 // Sequences 1-4 are relative delays from opt-in. Sequences 5-6 are
 // absolute times anchored to the cohort start (see computeCohortSlot).

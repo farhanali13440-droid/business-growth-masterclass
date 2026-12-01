@@ -26,7 +26,7 @@ interface Props {
   cohortTime?: string
 }
 
-const DEFAULT_CHECKOUT = 'https://www.zeroappleaday.site/order'
+const DEFAULT_CHECKOUT = 'https://selfmarketerai.com/order'
 
 const COPY = {
   '4h': {

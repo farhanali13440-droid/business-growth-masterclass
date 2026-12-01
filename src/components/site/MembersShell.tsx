@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { KeyRound, LogOut } from "lucide-react";
 import { Footer } from "@/components/site/Footer";
 
-export const MEMBERS_URL = "https://zeroappleaday.site/members";
+export const MEMBERS_URL = "https://selfmarketerai.com/members";
 export const SUPPORT_WA = "923135944817";
 
 /** Header + footer shared by the members area pages. */
