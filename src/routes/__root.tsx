@@ -90,10 +90,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "Business Growth Masterclass" },
       { name: "twitter:description", content: "Get consistent clients for your local business with AI & digital marketing" },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/sEGIV8sMycbJuv6jJyxdfCEW4pj1/social-images/social-1781086772511-Black_Logo_(3).webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/sEGIV8sMycbJuv6jJyxdfCEW4pj1/social-images/social-1781086772511-Black_Logo_(3).webp" },
+      { property: "og:image", content: "https://selfmarketerai.com/og-self-marketer-ai.jpg" },
+      { name: "twitter:image", content: "https://selfmarketerai.com/og-self-marketer-ai.jpg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:site_name", content: "Self Marketer AI" },
     ],
     links: [
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", type: "image/png", href: "/icon-192.png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       {
         rel: "stylesheet",
         href: appCss,
