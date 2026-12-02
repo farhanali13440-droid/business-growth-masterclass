@@ -95,3 +95,52 @@ export const submitCallApplication = createServerFn({ method: "POST" })
 
     return { tier, bookingUrl: BOOKING_URL, name: lead.full_name ?? null, email: lead.email ?? null };
   });
+
+/**
+ * Pop-up answers after a buyer picks a time in Calendly → saved on the lead (as the
+ * "call-application" entry shown in /admin/leads1340) with the lead score.
+ */
+export const saveGrowthPlanAnswers = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({ leadId: z.string().uuid(), answers: z.record(z.string(), z.string().max(300)) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { PLAN_QUESTIONS, planAnswersComplete, scoreLead, formatPkr } = await import(
+      "@/lib/growth-plan-questions"
+    );
+    const answers = Object.fromEntries(
+      PLAN_QUESTIONS.map((q) => [q.id, String(data.answers[q.id] ?? "").trim()]),
+    );
+    if (!planAnswersComplete(answers)) throw new Error("Please answer every question.");
+    const { monthlyRevenue, tier } = scoreLead(answers);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const { data: lead, error } = await db
+      .from("clinic_growth_leads")
+      .select("id, selected_order_bumps")
+      .eq("id", data.leadId)
+      .maybeSingle();
+    if (error) throw error;
+    if (!lead) throw new Error("Order not found");
+    const bumps: Bump[] = (Array.isArray(lead.selected_order_bumps) ? lead.selected_order_bumps : []).filter(
+      (b: Bump) => !(b && b.id === "call-application"),
+    );
+    bumps.push({
+      id: "call-application",
+      title: "Growth Plan Call — answers",
+      tier,
+      price: 0,
+      submitted_at: new Date().toISOString(),
+      monthly_revenue: monthlyRevenue,
+      answers: [
+        { q: "Estimated monthly revenue from new customers", a: formatPkr(monthlyRevenue) },
+        ...PLAN_QUESTIONS.map((q) => ({ q: q.title, a: answers[q.id] || "—" })),
+      ],
+    });
+    const { error: upErr } = await db
+      .from("clinic_growth_leads")
+      .update({ selected_order_bumps: bumps })
+      .eq("id", data.leadId);
+    if (upErr) throw upErr;
+    return { ok: true, tier };
+  });

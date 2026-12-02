@@ -1,10 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Topbar } from "@/components/site/Topbar";
 import { Footer } from "@/components/site/Footer";
 import { CheckCircle2, XCircle, ArrowDown, ArrowRight, MessageCircle, CalendarCheck } from "lucide-react";
 import { isAdminPreview, PREVIEW_LEAD_ID } from "@/lib/admin-preview";
 import { AdminPreviewBadge } from "@/components/site/AdminPreviewBadge";
+import { PlanQuestionsModal } from "@/components/site/PlanQuestionsModal";
+import { saveGrowthPlanAnswers } from "@/lib/call-application.functions";
 
 type Search = { lead?: string; from?: string };
 
@@ -56,6 +58,8 @@ function StrategyCallPage() {
   const [buyer, setBuyer] = useState<Buyer>({});
   const [ready, setReady] = useState(false);
   const [adminMode, setAdminMode] = useState(false);
+  const [showQuestions, setShowQuestions] = useState(false);
+  const [answered, setAnswered] = useState(false);
 
   useEffect(() => {
     let id = lead ?? null;
@@ -88,6 +92,20 @@ function StrategyCallPage() {
     window.location.href = `/thank-you${qs.toString() ? `?${qs}` : ""}`;
   }
 
+  async function onAnswers(answers: Record<string, string>) {
+    if (leadId && leadId !== PREVIEW_LEAD_ID) {
+      try {
+        const res = await saveGrowthPlanAnswers({ data: { leadId, answers } });
+        track("StrategyCallAnswers", { lead_id: leadId, tier: res.tier });
+      } catch (err) {
+        console.error("Saving answers failed", err); // never block booking
+      }
+    }
+    setAnswered(true);
+    setShowQuestions(false);
+    scrollToCalendar();
+  }
+
   function scrollToCalendar() {
     document.getElementById("calendar")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -110,6 +128,7 @@ function StrategyCallPage() {
   return (
     <div className="min-h-screen flex flex-col">
       {adminMode && <AdminPreviewBadge />}
+      {showQuestions && <PlanQuestionsModal onSubmit={onAnswers} />}
 
       {/* 1. Confirmation bar */}
       {!fromMembers && (
@@ -166,6 +185,9 @@ function StrategyCallPage() {
             url={BOOKING_URL}
             name={buyer.name ?? null}
             email={email}
+            onDateTimeSelected={() => {
+              if (!answered) setShowQuestions(true);
+            }}
             onScheduled={() => {
               track("StrategyCallBooked", { lead_id: leadId });
               goToThankYou(true);
@@ -206,7 +228,7 @@ function StrategyCallPage() {
             <ol className="mt-6 grid gap-4">
               {[
                 "Pick a time in the calendar above.",
-                "Answer 3 quick questions, so the plan is made for your business, not a template.",
+                "Answer a few quick questions, so the plan is made for your business, not a template.",
                 `Get your plan on the call. ${HOST} walks you through it live.`,
               ].map((p, i) => (
                 <li key={p} className="flex items-start gap-3">
@@ -291,12 +313,17 @@ function CalendlyEmbed({
   name,
   email,
   onScheduled,
+  onDateTimeSelected,
 }: {
   url: string;
   name: string | null;
   email: string | null;
   onScheduled: () => void;
+  /** Visitor picked a date + time (before Calendly's details form). */
+  onDateTimeSelected?: () => void;
 }) {
+  const dtRef = useRef(onDateTimeSelected);
+  dtRef.current = onDateTimeSelected;
   const [src, setSrc] = useState<string | null>(null);
 
   useEffect(() => {
@@ -316,6 +343,7 @@ function CalendlyEmbed({
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== "https://calendly.com") return;
       const ev = (e.data as { event?: string } | null)?.event;
+      if (ev === "calendly.date_and_time_selected") dtRef.current?.();
       if (ev === "calendly.event_scheduled" && !done) {
         done = true;
         setTimeout(onScheduled, 1500);

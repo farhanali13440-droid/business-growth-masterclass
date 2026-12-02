@@ -101,9 +101,9 @@ function AddOnsCell({ bumps }: { bumps: unknown }) {
 }
 
 const TIER_BADGE: Record<string, { label: string; cls: string }> = {
-  qualified: { label: "✅ Call: Qualified", cls: "bg-emerald-100 text-emerald-800" },
-  almost: { label: "🟡 Call: Almost (1:1 / DIY)", cls: "bg-amber-100 text-amber-800" },
-  diy: { label: "➡️ Call: Sent to DIY", cls: "bg-slate-200 text-slate-700" },
+  qualified: { label: "✅ Call lead: Qualified", cls: "bg-emerald-100 text-emerald-800" },
+  almost: { label: "🟡 Call lead: Maybe", cls: "bg-amber-100 text-amber-800" },
+  diy: { label: "⚪ Call lead: Low fit", cls: "bg-slate-200 text-slate-700" },
 };
 
 /** Strategy-call application answers (from /strategy-call). */
