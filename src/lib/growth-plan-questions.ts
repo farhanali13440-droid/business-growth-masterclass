@@ -12,13 +12,6 @@ export type PlanQuestion = {
   optional?: boolean;
 };
 
-export const BUDGET_OPTIONS = [
-  "Less than Rs 30,000",
-  "Rs 30,000 – 60,000",
-  "Rs 60,000 – 1,50,000",
-  "More than Rs 1,50,000",
-] as const;
-
 export const PLAN_QUESTIONS: PlanQuestion[] = [
   {
     id: "business_city",
@@ -53,13 +46,8 @@ export const PLAN_QUESTIONS: PlanQuestion[] = [
     ],
   },
   {
-    id: "budget",
-    title: "If it brings you more customers, how much could you invest in marketing each month (team + ads)?",
-    options: [...BUDGET_OPTIONS],
-  },
-  {
     id: "goal",
-    title: "If we could fix one thing for your business in the next 90 days, what would it be?",
+    title: "What is the one thing you want fixed in your business in the next 90 days?",
     placeholder: "Type your answer (optional)",
     optional: true,
   },
@@ -94,11 +82,9 @@ export function scoreLead(a: Record<string, string>): { monthlyRevenue: number; 
   const customers = parseAmount(a.customers_30d ?? "");
   const value = parseAmount(a.avg_value ?? "");
   const monthlyRevenue = Number.isFinite(customers) && Number.isFinite(value) ? Math.round(customers * value) : 0;
-  const budgetIdx = BUDGET_OPTIONS.indexOf((a.budget ?? "") as (typeof BUDGET_OPTIONS)[number]);
-  const canInvest = budgetIdx >= 1; // Rs 30,000+ a month
   let tier: LeadTier = "diy";
-  if (monthlyRevenue >= 500_000 && canInvest) tier = "qualified";
-  else if (monthlyRevenue >= 150_000 || canInvest) tier = "almost";
+  if (monthlyRevenue >= 500_000) tier = "qualified";
+  else if (monthlyRevenue >= 150_000) tier = "almost";
   return { monthlyRevenue, tier };
 }
 
