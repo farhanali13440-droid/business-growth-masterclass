@@ -192,7 +192,8 @@ function MembersArea() {
   const pct = Math.round((doneCount / MEMBER_MODULES.length) * 100);
   const isLast = currentIndex === MEMBER_MODULES.length - 1;
   // Completion needs the video to be (almost) fully watched — skipping ahead doesn't count.
-  const canComplete = adminMode || (!!videoUrl && watched >= REQUIRED_WATCH);
+  // No watch lock: members can mark any part complete whenever they like.
+  const canComplete = adminMode || !!videoUrl;
   const callHref = `/strategy-call?lead=${encodeURIComponent(area.leadId)}&from=members`;
   const firstName = (area.name ?? "").trim().split(/\s+/)[0];
 
@@ -354,7 +355,7 @@ function MembersArea() {
                     disabled={saving}
                     className="btn-cta justify-center inline-flex items-center gap-2 px-6 py-3.5 text-base disabled:opacity-70"
                   >
-                    {isLast ? "Mark as Complete" : "Mark Complete & Unlock Next Part"}
+                    Mark as Complete
                     <ArrowRight className="btn-cta-arrow size-5" aria-hidden="true" />
                   </button>
                 ) : (
@@ -377,7 +378,7 @@ function MembersArea() {
                     )}
                   </div>
                 )}
-                {completed.has(current.id) && !isLast && (
+                {!isLast && (
                   <button
                     type="button"
                     onClick={() => goTo(MEMBER_MODULES[currentIndex + 1].id)}

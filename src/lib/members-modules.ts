@@ -1,6 +1,6 @@
 /**
  * Business Growth Masterclass — members area modules (titles & descriptions).
- * Order here = order members watch them in. Each module unlocks after the previous one is completed.
+ * Order here = order members see them in. All parts are open from the start (no unlock order).
  *
  * The VIDEO LINKS are NOT here (this file is sent to the browser). Paste them in
  * src/lib/members-videos.server.ts — they're only sent to logged-in buyers.
@@ -20,14 +20,14 @@ export const MEMBER_MODULES: MemberModule[] = [
     id: "m1",
     label: "Part 1",
     title: "Part 1: Business Growth Masterclass",
-    desc: "Business Growth Masterclass recording — Part 1 of 3. Watch the full video to unlock Part 2.",
+    desc: "Business Growth Masterclass recording — Part 1 of 3.",
     points: [],
   },
   {
     id: "m2",
     label: "Part 2",
     title: "Part 2: Business Growth Masterclass",
-    desc: "Business Growth Masterclass recording — Part 2 of 3. Watch the full video to unlock Part 3.",
+    desc: "Business Growth Masterclass recording — Part 2 of 3.",
     points: [],
   },
   {
@@ -39,9 +39,9 @@ export const MEMBER_MODULES: MemberModule[] = [
   },
 ];
 
-/** A module is unlocked when every module before it is completed. */
-export function isUnlocked(index: number, completed: Set<string>): boolean {
-  return MEMBER_MODULES.slice(0, index).every((m) => completed.has(m.id));
+/** Every part is open from the start — members can watch in any order. */
+export function isUnlocked(_index: number, _completed: Set<string>): boolean {
+  return true;
 }
 
 /**
