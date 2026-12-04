@@ -13,9 +13,9 @@ describe("toEmbedUrl", () => {
 });
 
 describe("isUnlocked", () => {
-  test("module unlocks only after all earlier ones are complete", () => {
+  test("every part is open from the start", () => {
     assert.equal(isUnlocked(0, new Set()), true);
-    assert.equal(isUnlocked(1, new Set()), false);
-    assert.equal(isUnlocked(2, new Set(["m1", "m2"])), true);
+    assert.equal(isUnlocked(1, new Set()), true);
+    assert.equal(isUnlocked(2, new Set()), true);
   });
 });
